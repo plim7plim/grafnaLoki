@@ -1,18 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
     <contextName>prod</contextName>
 
-    <appender name="json-stdout" class="ch.qos.logback.core.ConsoleAppender">
+    <!-- Console JSON padrão -->
+    <appender name="JSON_STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <layout class="ch.qos.logback.contrib.json.classic.JsonLayout">
             <jsonFormatter class="ch.qos.logback.contrib.jackson.JacksonJsonFormatter">
                 <prettyPrint>true</prettyPrint>
             </jsonFormatter>
-            <timestampFormat>yyyy-MM-dd' 'HH:mm:ss.SSS</timestampFormat>
+            <timestampFormat>yyyy-MM-dd HH:mm:ss.SSS</timestampFormat>
         </layout>
     </appender>
 
-    <root level="info">
-        <appender-ref ref="json-stdout" />
+    <!-- Loki -->
+    <appender name="LOKI" class="com.github.loki4j.logback.Loki4jAppender">
+        <http>
+            <url>http://loki-api-cursos:3100/loki/api/v1/push</url>
+        </http>
+
+        <format class="com.github.loki4j.logback.ProtobufEncoder">
+            <label>
+                <pattern>app=api-cursos,host=${HOSTNAME},level=%level</pattern>
+            </label>
+
+            <message>
+                <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            </message>
+
+            <sortByTime>true</sortByTime>
+        </format>
+    </appender>
+
+    <!-- Logger raiz -->
+    <root level="INFO">
+        <appender-ref ref="JSON_STDOUT"/>
+        <appender-ref ref="LOKI"/>
     </root>
-     
+
 </configuration>
